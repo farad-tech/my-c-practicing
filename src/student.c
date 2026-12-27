@@ -1,17 +1,13 @@
 #include <stdio.h>
 #include <string.h>
-
-// Define Student structure
-struct Student
-{
-    char name[100];
-    int age;
-    int studentId;
-};
+#include "student.h"
+#include "editStudent.h"
 
 // Show main menu and select an option
 void mainMenu(int *selectedOption)
 {
+
+    const int MENU_MAXIMUM_OPTION = 4;
 
     do
     {
@@ -22,7 +18,7 @@ void mainMenu(int *selectedOption)
         while ((c = getchar()) != '\n' && c != EOF)
             ;
 
-    } while (*selectedOption != 1 && *selectedOption != 2 && *selectedOption != 3 && *selectedOption != 4 && *selectedOption != 0);
+    } while (*selectedOption < 0 || *selectedOption > MENU_MAXIMUM_OPTION);
 
     printf("Selected Option %d \n", *selectedOption);
 }
@@ -140,8 +136,13 @@ void searchStudent(struct Student *students, int list_length)
     for (size_t i = 0; i < list_length; i++)
     {
 
-        // We should search by age and student ID too!
-        if(strstr(students[i].name, keyword) != NULL) {
+        char ageString[20];
+        sprintf(ageString, "%d", students[i].age);
+
+        char studentId[20];
+        sprintf(studentId, "%d", students[i].studentId);
+
+        if(strstr(students[i].name, keyword) != NULL || strstr(ageString, keyword) != NULL || strstr(studentId, keyword) != NULL) {
 
             foundStudents[foundStudentsCount] = students[i];
 
@@ -156,76 +157,9 @@ void searchStudent(struct Student *students, int list_length)
         printStudentsList(foundStudents, foundStudentsCount);
 
     }else {
+        printf("\n");
         printf("No matching students found!\n");
+        printf("\n");
     }
 
-}
-
-int main()
-{
-    struct Student student;
-    struct Student students[100];
-    int studentCount = 0;
-    int selectedOption;
-
-    do
-    {
-
-        mainMenu(&selectedOption);
-
-        switch (selectedOption)
-        {
-        // Case 1 Add student
-        case 1:
-
-            if (studentCount >= 100)
-            {
-                printf("Student list is full!");
-                break;
-            }
-
-            // Get Name
-            printf("1. Enter student name: ");
-            getName(&student);
-
-            // Get Age
-            printf("2. Enter student age: ");
-            getAge(&student);
-
-            // Get ID
-            printf("3. Enter student ID: ");
-            getID(&student);
-
-            // Print Result
-            printf("New student added \n");
-            printStudent(&student);
-            students[studentCount] = student;
-            studentCount++;
-            break;
-
-        // Case 2 get student by array key
-        case 2:
-            getStudentByArrayKey(students, studentCount);
-
-            break;
-
-        // Case 3 Search student
-        case 3:
-            searchStudent(students, studentCount);
-
-            break;
-
-        // Case 4 list add students
-        case 4:
-            printStudentsList(students, studentCount);
-
-            break;
-
-        default:
-            break;
-        }
-
-    } while (selectedOption != 0);
-
-    return 0;
 }
